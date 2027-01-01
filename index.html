@@ -298,7 +298,8 @@ const SECTIONS = [
 /* ===== ДАННЫЕ (533 пункта) =====
    Формат: [id, sectionKey, type, text]
    type: L=load, M=mental, R=risk, B=boundary,
-         S=selfish (только для себя), C=care (забота о партнёре)
+         S=selfish (только для себя), C=care (забота о партнёре),
+         I=infantilization (родительская позиция / инфантилизация)
    Если тегов несколько — через запятую: "L,S" или "L,C"
 */
 const RAW = [
@@ -409,8 +410,8 @@ const RAW = [
 [105,"health","M,C","Кто напоминает партнёру принять витамины или лекарства?"],
 [106,"health","M","Кто знает, на что у партнёра аллергия, какие методы лечения он/она предпочитает?"],
 [107,"health","M","Кто контролирует безопасность пространства (например, проверяет не скользят ли коврики, помыты ли фрукты и др.)?"],
-[108,"health","L","Заботитесь о личной гигиене – моете руки после улицы и туалета, вовремя меняете нижнее белье и др."],
-[109,"health","M","Заботитесь о гигиене партнера, напоминаете помыть руки, переодеться в домашнее, постричь ногти и волосы и др."],
+[108,"health","L,C","Кто заботится о своей личной гигиене (например, моет руки после улицы и туалета, вовремя меняет нижнее белье и др.)?"],
+[109,"health","M,C","Кто следит за гигиеной <strong>партнёра</strong> (например, напоминает помыть руки, переодеться в домашнее, постричь ногти и волосы и др.)?"],
 [110,"health","B","Контролируете свой режим дня – высыпаетесь, не переутомляетесь и др."],
 [111,"health","M","Контролируете режим дня партнера – напоминаете о важности сна, во сколько лечь и проснуться, не сидеть долго перед экраном, сделать зарядку и др."],
 [112,"health","B","Осознаете собственную усталость и выгорание, просите о помощи, не дожидаясь кризиса"],
@@ -1316,13 +1317,23 @@ function renderResult(){
     <div class="result-stat"><span>Пунктов «только для себя» (S)</span><strong>${selfishMe}</strong></div>
     <div class="result-stat"><span>Пунктов «забота о партнёре» (C)</span><strong>${careMe}</strong></div>
   `;
+    let infMe=0;
+  list.forEach(item=>{
+    const a = state.answers[item.id];
+    if(!a || !hasWho(a)) return;
+    if(item.type.includes("I") && whoHas(a,"me")) infMe++;
+  });
+  statsHtml += `
+    <div class="result-section-title">Родительская позиция</div>
+    <div class="result-stat"><span>Пунктов с инфантилизацией (I)</span><strong>${infMe}</strong></div>
+  `;
   $("result-stats").innerHTML = statsHtml;
 
   if(state.mode==="full"){
     let ml=0,pl=0;
     list.forEach(item=>{
       const a = state.answers[item.id]; if(!a || !hasWho(a)) return;
-      if(item.type==="R") return;
+      if(item.type.includes("R")) return;
       const hm = whoHas(a,"me"), hp = whoHas(a,"partner");
       if(hm && hp){ ml += (weight(a,"me")||1)/2; pl += (weight(a,"partner")||1)/2; }
       else if(hm) ml += weight(a,"me")||1;
